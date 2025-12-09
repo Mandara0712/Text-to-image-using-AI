@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ AI Image Generator - Create Stunning Visuals</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1>AI Image Generator</h1>
+            <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle Dark Mode">🌙</button>
+        </div>
+        <p>Create beautiful images from text descriptions using AI • Powered by Pollinations.ai</p>
+        
+        <!-- Prompt Examples -->
+        <div class="examples">
+            <p class="examples-title">💡 Quick Start Examples:</p>
+            <div class="example-chips">
+                <button class="example-chip" data-prompt="A majestic lion standing on a cliff at sunset">🦁 Lion at Sunset</button>
+                <button class="example-chip" data-prompt="A futuristic city with flying cars and neon lights">🌃 Futuristic City</button>
+                <button class="example-chip" data-prompt="A cozy cabin in a snowy forest with smoke from chimney">🏔️ Snowy Cabin</button>
+                <button class="example-chip" data-prompt="An astronaut floating in space with Earth in background">🚀 Space Astronaut</button>
+                <button class="example-chip" data-prompt="A magical underwater kingdom with glowing coral and mermaids">🧜‍♀️ Underwater Kingdom</button>
+                <button class="example-chip" data-prompt="A steampunk robot playing piano in a Victorian mansion">🤖 Steampunk Robot</button>
+                <button class="example-chip" data-prompt="A dragon perched on a mountain peak breathing fire">🐉 Dragon Mountain</button>
+                <button class="example-chip" data-prompt="A serene Japanese garden with cherry blossoms and koi pond">🌸 Zen Garden</button>
+            </div>
+        </div>
+        
+        <!-- Style Presets -->
+        <div class="style-presets">
+            <p class="style-title">🎨 Art Styles:</p>
+            <div class="style-chips">
+                <button class="style-chip" data-style="">✨ Default</button>
+                <button class="style-chip" data-style=", photorealistic, 4K, detailed">📷 Realistic</button>
+                <button class="style-chip" data-style=", anime style, manga art">🎌 Anime</button>
+                <button class="style-chip" data-style=", oil painting, classical art">🖼️ Oil Painting</button>
+                <button class="style-chip" data-style=", watercolor painting, soft colors">🎨 Watercolor</button>
+                <button class="style-chip" data-style=", digital art, vibrant colors">💻 Digital Art</button>
+                <button class="style-chip" data-style=", 3D render, octane render, cinema4d">🎬 3D Render</button>
+                <button class="style-chip" data-style=", pencil sketch, black and white drawing">✏️ Sketch</button>
+                <button class="style-chip" data-style=", fantasy art, magical, ethereal">🔮 Fantasy</button>
+                <button class="style-chip" data-style=", cyberpunk, neon lights, futuristic">🌆 Cyberpunk</button>
+            </div>
+        </div>
+
+        <form id="imageForm">
+            <textarea id="prompt" name="prompt" placeholder="Describe your image in detail..." rows="4"></textarea>
+            
+            <!-- Image Size Selector -->
+            <div class="options-row">
+                <div class="option-group">
+                    <label for="imageSize">Image Size:</label>
+                    <select id="imageSize" name="imageSize">
+                        <option value="1024x1024" selected>1024x1024 (Square)</option>
+                        <option value="1152x896">1152x896 (Landscape)</option>
+                        <option value="896x1152">896x1152 (Portrait)</option>
+                        <option value="1216x832">1216x832 (Wide)</option>
+                        <option value="832x1216">832x1216 (Tall)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" id="generateButton">
+                <span id="buttonText">🎨 Generate Image</span>
+            </button>
+        </form>
+        
+        <div class="loader" id="loader"></div>
+        <div id="result">
+            <p id="errorMessage" class="error"></p>
+            <div id="imageContainer" style="display: none;">
+                <img id="generatedImage" src="" alt="Generated Image">
+                <div class="image-actions">
+                    <button id="downloadButton" class="action-btn download-btn">
+                        💾 Download
+                    </button>
+                    <button id="shareButton" class="action-btn share-btn">
+                        📤 Share
+                    </button>
+                    <button id="fullscreenButton" class="action-btn">
+                        🔍 View Full
+                    </button>
+                </div>
+                
+                <!-- Share Menu -->
+                <div id="shareMenu" class="share-menu" style="display: none;">
+                    <p class="share-menu-title">Choose how to share:</p>
+                    <div class="share-info">
+                        💡 <strong>Tip:</strong> Use "Share via Device" for direct image sharing to WhatsApp!
+                    </div>
+                    <button class="share-option recommended" data-share="native">
+                        📱 Share via Device <span class="badge">Best</span>
+                    </button>
+                    <button class="share-option" data-share="copy">
+                        📋 Copy Image <span class="note">(Paste anywhere)</span>
+                    </button>
+                    <button class="share-option" data-share="whatsapp">
+                        💬 WhatsApp <span class="note">(Manual attach)</span>
+                    </button>
+                    <button class="share-option" data-share="facebook">
+                        📘 Facebook <span class="note">(Manual upload)</span>
+                    </button>
+                    <button class="share-option" data-share="twitter">
+                        🐦 Twitter <span class="note">(Manual attach)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image History -->
+        <div id="historySection" style="display: none;">
+            <div class="history-header">
+                <h3>Recent Generations</h3>
+                <button id="clearHistory" class="clear-history-btn">🗑️ Clear History</button>
+            </div>
+            <div id="historyGrid" class="history-grid"></div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div id="fullscreenModal" class="modal">
+        <span class="close-modal">&times;</span>
+        <img id="fullscreenImage" src="" alt="Fullscreen Image">
+    </div>
+    <script>
+        // Image history storage
+        let imageHistory = JSON.parse(localStorage.getItem('imageHistory') || '[]');
+        let selectedStyle = '';
+
+        // Dark mode toggle
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        
+        if (isDarkMode) {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.textContent = '☀️';
+        }
+
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            darkModeToggle.textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Example chips functionality
+        document.querySelectorAll('.example-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.getElementById('prompt').value = chip.dataset.prompt;
+            });
+        });
+
+        // Style chips functionality
+        document.querySelectorAll('.style-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                // Remove active class from all chips
+                document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
+                // Add active class to clicked chip
+                chip.classList.add('active');
+                // Store selected style
+                selectedStyle = chip.dataset.style;
+            });
+        });
+
+        // Set default style as active
+        document.querySelector('.style-chip[data-style=""]').classList.add('active');
+
+        // Generate image
+        document.getElementById('generateButton').addEventListener('click', async () => {
+            const prompt = document.getElementById('prompt').value.trim();
+            const imageSize = document.getElementById('imageSize').value;
+            const button = document.getElementById('generateButton');
+            const buttonText = document.getElementById('buttonText');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('errorMessage');
+            const imageContainer = document.getElementById('imageContainer');
+            const generatedImage = document.getElementById('generatedImage');
+
+            if (!prompt) {
+                errorMessage.textContent = '⚠️ Please enter a description for your image.';
+                return;
+            }
+
+            // Reset UI
+            errorMessage.textContent = '';
+            imageContainer.style.display = 'none';
+            
+            // Show loading state
+            button.disabled = true;
+            buttonText.textContent = 'Generating...';
+            loader.classList.add('active');
+
+            const startTime = Date.now();
+
+            // Parse dimensions
+            const [width, height] = imageSize.split('x').map(Number);
+            
+            // Combine prompt with selected style
+            const finalPrompt = prompt + selectedStyle;
+
+            try {
+                const response = await fetch('/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: finalPrompt, width, height }),
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    errorMessage.textContent = `❌ Error: ${data.error}`;
+                } else {
+                    const endTime = Date.now();
+                    const duration = ((endTime - startTime) / 1000).toFixed(1);
+                    
+                    generatedImage.src = data.image_url;
+                    imageContainer.style.display = 'block';
+
+                    // Add to history
+                    addToHistory({
+                        url: data.image_url,
+                        prompt: prompt,
+                        timestamp: Date.now(),
+                        duration: duration
+                    });
+                }
+            } catch (error) {
+                errorMessage.textContent = `❌ Error: ${error.message}`;
+            } finally {
+                // Reset button state
+                button.disabled = false;
+                buttonText.textContent = '🎨 Generate Image';
+                loader.classList.remove('active');
+            }
+        });
+
+        // Add to history
+        function addToHistory(item) {
+            imageHistory.unshift(item);
+            if (imageHistory.length > 3) imageHistory.pop(); // Keep last 3 only
+            
+            try {
+                localStorage.setItem('imageHistory', JSON.stringify(imageHistory));
+            } catch (e) {
+                // If storage is full, clear old history and try again
+                console.warn('Storage full, clearing old history');
+                imageHistory = [item];
+                try {
+                    localStorage.setItem('imageHistory', JSON.stringify(imageHistory));
+                } catch (e2) {
+                    console.error('Cannot save to localStorage:', e2);
+                    // Continue without saving
+                }
+            }
+            displayHistory();
+        }
+
+        // Display history
+        function displayHistory() {
+            const historySection = document.getElementById('historySection');
+            const historyGrid = document.getElementById('historyGrid');
+            
+            if (imageHistory.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+
+            historySection.style.display = 'block';
+            historyGrid.innerHTML = '';
+
+            imageHistory.forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <img src="${item.url}" alt="${item.prompt}">
+                    <div class="history-overlay">
+                        <p class="history-prompt">${item.prompt.substring(0, 50)}...</p>
+                        <button class="history-btn" onclick="viewHistoryImage(${index})">View</button>
+                    </div>
+                `;
+                historyGrid.appendChild(historyItem);
+            });
+        }
+
+        // View history image
+        window.viewHistoryImage = function(index) {
+            const item = imageHistory[index];
+            document.getElementById('prompt').value = item.prompt;
+            document.getElementById('generatedImage').src = item.url;
+            document.getElementById('imageContainer').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Download functionality
+        document.getElementById('downloadButton').addEventListener('click', () => {
+            const img = document.getElementById('generatedImage');
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = `ai-generated-${Date.now()}.png`;
+            link.click();
+        });
+
+        // Share functionality
+        document.getElementById('shareButton').addEventListener('click', () => {
+            const shareMenu = document.getElementById('shareMenu');
+            shareMenu.style.display = shareMenu.style.display === 'none' ? 'block' : 'none';
+        });
+
+        // Close share menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const shareMenu = document.getElementById('shareMenu');
+            const shareButton = document.getElementById('shareButton');
+            if (!shareMenu.contains(e.target) && e.target !== shareButton && !shareButton.contains(e.target)) {
+                shareMenu.style.display = 'none';
+            }
+        });
+
+        // Share options
+        document.querySelectorAll('.share-option').forEach(option => {
+            option.addEventListener('click', async (e) => {
+                const shareType = e.currentTarget.dataset.share;
+                const img = document.getElementById('generatedImage');
+                const prompt = document.getElementById('prompt').value;
+                
+                document.getElementById('shareMenu').style.display = 'none';
+
+                try {
+                    if (shareType === 'native') {
+                        // Native Web Share API (includes Nearby Share, Bluetooth, etc.)
+                        if (navigator.share && navigator.canShare) {
+                            // Convert base64 to blob
+                            const response = await fetch(img.src);
+                            const blob = await response.blob();
+                            const file = new File([blob], 'ai-generated.png', { type: 'image/png' });
+                            
+                            if (navigator.canShare({ files: [file] })) {
+                                await navigator.share({
+                                    files: [file],
+                                    title: 'AI Generated Image',
+                                    text: `Generated with AI: ${prompt}`
+                                });
+                            } else {
+                                alert('Your device does not support sharing files');
+                            }
+                        } else {
+                            alert('Web Share API is not supported on your browser');
+                        }
+                    } else if (shareType === 'whatsapp') {
+                        // Download image first, then open WhatsApp
+                        const link = document.createElement('a');
+                        link.href = img.src;
+                        link.download = `ai-generated-${Date.now()}.png`;
+                        link.click();
+                        
+                        // Wait a bit for download to start, then open WhatsApp
+                        setTimeout(() => {
+                            const text = encodeURIComponent(`Check out this AI-generated image: ${prompt}`);
+                            window.open(`https://wa.me/?text=${text}`, '_blank');
+                            
+                            // Show helpful message
+                            const message = document.createElement('div');
+                            message.className = 'share-toast';
+                            message.innerHTML = '✅ Image downloaded! Now attach it to your WhatsApp message';
+                            document.body.appendChild(message);
+                            setTimeout(() => message.remove(), 4000);
+                        }, 500);
+                    } else if (shareType === 'facebook') {
+                        // Download image first, then open Facebook
+                        const link = document.createElement('a');
+                        link.href = img.src;
+                        link.download = `ai-generated-${Date.now()}.png`;
+                        link.click();
+                        
+                        setTimeout(() => {
+                            window.open('https://www.facebook.com/sharer/sharer.php', '_blank');
+                            
+                            const message = document.createElement('div');
+                            message.className = 'share-toast';
+                            message.innerHTML = '✅ Image downloaded! Now upload it to your Facebook post';
+                            document.body.appendChild(message);
+                            setTimeout(() => message.remove(), 4000);
+                        }, 500);
+                    } else if (shareType === 'twitter') {
+                        // Download image first, then open Twitter
+                        const link = document.createElement('a');
+                        link.href = img.src;
+                        link.download = `ai-generated-${Date.now()}.png`;
+                        link.click();
+                        
+                        setTimeout(() => {
+                            const text = encodeURIComponent(`AI-generated image: ${prompt}`);
+                            window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+                            
+                            const message = document.createElement('div');
+                            message.className = 'share-toast';
+                            message.innerHTML = '✅ Image downloaded! Now attach it to your tweet';
+                            document.body.appendChild(message);
+                            setTimeout(() => message.remove(), 4000);
+                        }, 500);
+                    } else if (shareType === 'copy') {
+                        // Copy image to clipboard
+                        const response = await fetch(img.src);
+                        const blob = await response.blob();
+                        await navigator.clipboard.write([
+                            new ClipboardItem({ 'image/png': blob })
+                        ]);
+                        alert('✅ Image copied to clipboard!');
+                    }
+                } catch (error) {
+                    console.error('Share error:', error);
+                    alert('Failed to share. Please try downloading the image instead.');
+                }
+            });
+        });
+
+        // Fullscreen functionality
+        document.getElementById('fullscreenButton').addEventListener('click', () => {
+            const img = document.getElementById('generatedImage');
+            const modal = document.getElementById('fullscreenModal');
+            const fullscreenImg = document.getElementById('fullscreenImage');
+            fullscreenImg.src = img.src;
+            modal.style.display = 'flex';
+        });
+
+        // Close modal
+        document.querySelector('.close-modal').addEventListener('click', () => {
+            document.getElementById('fullscreenModal').style.display = 'none';
+        });
+
+        document.getElementById('fullscreenModal').addEventListener('click', (e) => {
+            if (e.target.id === 'fullscreenModal') {
+                document.getElementById('fullscreenModal').style.display = 'none';
+            }
+        });
+
+        // Clear history
+        document.getElementById('clearHistory').addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all history?')) {
+                imageHistory = [];
+                localStorage.removeItem('imageHistory');
+                displayHistory();
+            }
+        });
+
+        // Allow Enter key to submit (with Shift+Enter for new line)
+        document.getElementById('prompt').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('generateButton').click();
+            }
+        });
+
+        // Load history on page load
+        displayHistory();
+    </script>
+</body>
+</html>
